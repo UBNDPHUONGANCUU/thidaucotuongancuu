@@ -1,1 +1,1628 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giải Cờ Tướng Mở Rộng: Núi Bân - Hào Khí Tây Sơn | UBND Phường An Cựu - TP. Huế</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Playfair Display & Noto Serif SC (cho chữ Hán quân cờ) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
+    <style>
+        :root {
+            --imperial-red: #8B0000;
+            --crimson-bright: #C8102E;
+            --imperial-gold: #F5C542;
+            --gold-light: #FFF3C4;
+            --wood-board: #E6B87D;
+            --wood-dark: #5C2E0E;
+        }
+
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #2A0505;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(200, 16, 46, 0.45) 0%, rgba(42, 5, 5, 0.95) 70%),
+                repeating-linear-gradient(45deg, rgba(245, 197, 66, 0.03) 0px, rgba(245, 197, 66, 0.03) 2px, transparent 2px, transparent 10px);
+            color: #FFF8E7;
+            overflow-x: hidden;
+        }
+
+        .font-royal {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-han {
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        /* Khung viền vàng kim cung đình */
+        .imperial-card {
+            background: linear-gradient(145deg, rgba(78, 9, 9, 0.92), rgba(45, 4, 4, 0.96));
+            border: 2px solid #D4AF37;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(245, 197, 66, 0.15);
+            border-radius: 16px;
+        }
+
+        .imperial-badge {
+            background: linear-gradient(90deg, #B8860B, #F5C542, #B8860B);
+            color: #4A0404;
+            font-weight: 800;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+        }
+
+        /* Hiệu ứng ánh kim tiêu đề */
+        .gold-text-gradient {
+            background: linear-gradient(to bottom, #FFF6B7 0%, #F5C542 45%, #D98A1A 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.7));
+        }
+
+        /* Tùy chỉnh bàn cờ tướng */
+        .xiangqi-board-wrapper {
+            background: linear-gradient(135deg, #7A3E12, #4A2207);
+            padding: 12px;
+            border-radius: 14px;
+            border: 3px solid #E5B94C;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.75), inset 0 0 12px rgba(0,0,0,0.8);
+            user-select: none;
+        }
+
+        .xiangqi-surface {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 9 / 10;
+            background-color: #EBC385;
+            background-image: radial-gradient(rgba(139, 69, 19, 0.08) 1px, transparent 0);
+            background-size: 16px 16px;
+            border-radius: 6px;
+            box-shadow: inset 0 0 20px rgba(92, 46, 14, 0.45);
+        }
+
+        /* Lưới ô cờ 9 cột x 10 hàng */
+        .board-grid-overlay {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            grid-template-rows: repeat(10, 1fr);
+            z-index: 10;
+        }
+
+        .board-cell {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Quân cờ tướng 3D gỗ khắc chữ */
+        .piece {
+            width: 84%;
+            height: 84%;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease;
+            z-index: 20;
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.55),
+                0 2px 0 #8C5828,
+                inset 0 2px 3px rgba(255, 255, 255, 0.75),
+                inset 0 -2px 4px rgba(92, 46, 14, 0.4);
+            background: radial-gradient(circle at 35% 30%, #FFF7E2 0%, #F2D399 65%, #D9A75A 100%);
+            border: 2px solid #B57B32;
+        }
+
+        .piece::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            border: 1.5px solid currentColor;
+            opacity: 0.65;
+            pointer-events: none;
+        }
+
+        .piece.red {
+            color: #C8102E;
+        }
+
+        .piece.black {
+            color: #18222F;
+        }
+
+        .piece:hover {
+            transform: translateY(-2px) scale(1.04);
+        }
+
+        .piece.selected {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 
+                0 0 0 3px #F5C542,
+                0 10px 18px rgba(0, 0, 0, 0.7);
+            z-index: 30;
+        }
+
+        .piece.last-move {
+            box-shadow: 
+                0 0 0 2.5px #22C55E,
+                0 4px 8px rgba(0,0,0,0.6);
+        }
+
+        .piece.in-check {
+            animation: pulseCheck 0.9s infinite alternate;
+        }
+
+        @keyframes pulseCheck {
+            from { box-shadow: 0 0 4px 2px #EF4444; }
+            to { box-shadow: 0 0 14px 6px #FF0000; }
+        }
+
+        .piece-char {
+            font-family: 'Noto Serif SC', serif;
+            font-weight: 900;
+            font-size: clamp(14px, 3.1vw, 24px);
+            line-height: 1;
+            margin-top: -1px;
+        }
+
+        .piece-sub {
+            font-size: clamp(7px, 1.1vw, 9px);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.3px;
+            opacity: 0.85;
+            line-height: 1;
+            margin-top: 1px;
+        }
+
+        /* Điểm gợi ý nước đi hợp lệ */
+        .valid-dot {
+            width: 28%;
+            height: 28%;
+            border-radius: 50%;
+            background-color: rgba(22, 163, 74, 0.85);
+            border: 2px solid #DCFCE7;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+            z-index: 25;
+            pointer-events: none;
+            animation: popDot 0.2s ease-out;
+        }
+
+        .valid-capture-ring {
+            position: absolute;
+            inset: 4%;
+            border-radius: 50%;
+            border: 3px dashed #EF4444;
+            background-color: rgba(239, 68, 68, 0.18);
+            z-index: 25;
+            pointer-events: none;
+            animation: spinSlow 6s linear infinite;
+        }
+
+        @keyframes popDot {
+            from { transform: scale(0.3); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(42, 5, 5, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #B8860B;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Thanh Thông Báo / Toast Custom (Thay thế alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header Lễ Hội Hoàng Cung & Tây Sơn -->
+    <header class="relative border-b-2 border-amber-500/60 bg-gradient-to-b from-red-950 via-red-900 to-red-950/95 shadow-2xl overflow-hidden">
+        <!-- Hoa văn nền mờ -->
+        <div class="absolute inset-0 opacity-15 pointer-events-none flex justify-between items-center px-6">
+            <i class="fa-solid fa-dharmachakra text-9xl text-amber-400 animate-spin" style="animation-duration: 60s;"></i>
+            <i class="fa-solid fa-dragon text-9xl text-amber-400"></i>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 py-5 sm:py-7 relative z-10 text-center">
+            <div class="inline-block px-4 py-1 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-bold tracking-wider uppercase mb-2">
+                <i class="fa-solid fa-landmark mr-1.5 text-amber-400"></i> UBND PHƯỜNG AN CỰU – THÀNH PHỐ HUẾ
+            </div>
+            
+            <h2 class="text-sm sm:text-lg font-bold text-amber-300 tracking-wide uppercase">
+                GIẢI CỜ TƯỚNG MỞ RỘNG – CHUNG KẾT CỜ NGƯỜI
+            </h2>
+            
+            <h1 class="font-royal text-3xl sm:text-5xl md:text-6xl font-black gold-text-gradient my-1.5 tracking-tight">
+                Núi Bân – Hào Khí Tây Sơn
+            </h1>
+            
+            <p class="text-xs sm:text-base text-amber-100/90 italic max-w-3xl mx-auto font-medium">
+                "Kỷ niệm 238 năm Nguyễn Huệ lên ngôi Hoàng đế và xuất binh ra Bắc đại phá quân Thanh"
+            </p>
+
+            <!-- Thanh điều hướng nhanh -->
+            <nav class="mt-5 flex flex-wrap justify-center gap-2 sm:gap-3">
+                <a href="#ban-co-section" class="px-4 py-2 rounded-xl imperial-badge text-xs sm:text-sm shadow-lg hover:brightness-110 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-chess-board"></i> Đấu Cờ Trực Tiếp
+                </a>
+                <a href="#dang-ky-qr-section" class="px-4 py-2 rounded-xl bg-red-800/90 hover:bg-red-700 border border-amber-400/70 text-amber-100 text-xs sm:text-sm font-bold shadow-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-qrcode text-amber-400"></i> Đăng Ký & QR MB Bank
+                </a>
+                <a href="#dieu-le-section" class="px-4 py-2 rounded-xl bg-red-800/90 hover:bg-red-700 border border-amber-400/70 text-amber-100 text-xs sm:text-sm font-bold shadow-lg transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-scroll text-amber-400"></i> Điều Lệ & Giải Thưởng
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Nội Dung Chính -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-6 space-y-8">
+
+        <!-- PHẦN 1: SÀN ĐẤU CỜ TƯỚNG TRỰC TIẾP -->
+        <section id="ban-co-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Cột Trái: Thông Tin Kỳ Thủ & Điều Khiển Ván Đấu (4 cột trên desktop) -->
+            <div class="lg:col-span-4 space-y-4 order-2 lg:order-1">
+                
+                <!-- Card Thiết Lập Trận Đấu -->
+                <div class="imperial-card p-4 sm:p-5">
+                    <div class="flex items-center justify-between border-b border-amber-500/30 pb-3 mb-4">
+                        <h3 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2">
+                            <i class="fa-solid fa-swords text-amber-400"></i> BÀN THI ĐẤU CHÍNH THỨC
+                        </h3>
+                        <span id="game-status-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600/30 border border-emerald-400 text-emerald-200">
+                            Đang diễn ra
+                        </span>
+                    </div>
+
+                    <!-- Chọn Chế Độ Chơi -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-semibold text-amber-200/80 uppercase mb-1.5">Chế độ thi đấu</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="mode-pvp" onclick="setGameMode('pvp')" class="py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-amber-500 text-red-950 border-amber-300 shadow">
+                                <i class="fa-solid fa-user-group"></i> 2 Kỳ Thủ (Trực tiếp)
+                            </button>
+                            <button id="mode-ai" onclick="setGameMode('ai')" class="py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-red-950/70 text-amber-200 border-amber-500/40 hover:bg-red-900">
+                                <i class="fa-solid fa-robot"></i> Đấu Với Máy (AI)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Thẻ Kỳ Thủ Đen (Đi Sau) -->
+                    <div id="card-player-black" class="p-3 rounded-xl bg-slate-900/80 border border-slate-600/60 mb-3 transition-all">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-full bg-slate-800 border-2 border-amber-400 flex items-center justify-center font-han font-black text-amber-300 text-sm">將</span>
+                                <span class="text-xs font-bold text-slate-300 uppercase">Kỳ Thủ Đen (Hậu Thủ)</span>
+                            </div>
+                            <span id="timer-black" class="font-mono text-sm font-bold text-amber-300 bg-black/50 px-2 py-0.5 rounded">00:00</span>
+                        </div>
+                        <input type="text" id="input-black-name" value="Kỳ Thủ Quân Thanh (Đen)" placeholder="Nhập tên kỳ thủ Đen..." 
+                            class="w-full bg-black/40 border border-amber-500/30 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <!-- Chỉ Báo Lượt Đi -->
+                    <div id="turn-indicator" class="my-3 py-2.5 px-4 rounded-xl bg-gradient-to-r from-red-700 via-red-600 to-red-700 border border-amber-300 text-center shadow-lg">
+                        <span class="text-xs uppercase tracking-wider text-amber-200 block">Lượt đi hiện tại</span>
+                        <strong id="turn-text" class="text-base sm:text-lg font-extrabold text-white">QUÂN ĐỎ (Tây Sơn) ĐI TRƯỚC</strong>
+                    </div>
+
+                    <!-- Thẻ Kỳ Thủ Đỏ (Đi Trước) -->
+                    <div id="card-player-red" class="p-3 rounded-xl bg-red-950/90 border-2 border-amber-400 shadow-md transition-all">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-full bg-red-800 border-2 border-amber-400 flex items-center justify-center font-han font-black text-amber-300 text-sm">帥</span>
+                                <span class="text-xs font-bold text-amber-200 uppercase">Kỳ Thủ Đỏ (Tiên Thủ)</span>
+                            </div>
+                            <span id="timer-red" class="font-mono text-sm font-bold text-amber-300 bg-black/50 px-2 py-0.5 rounded">00:00</span>
+                        </div>
+                        <input type="text" id="input-red-name" value="Kỳ Thủ Tây Sơn (Đỏ)" placeholder="Nhập tên kỳ thủ Đỏ..." 
+                            class="w-full bg-black/40 border border-amber-500/40 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                    </div>
+
+                    <!-- Các Nút Điều Khiển Ván Cờ -->
+                    <div class="grid grid-cols-3 gap-2 mt-4">
+                        <button onclick="resetGame()" class="py-2.5 px-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow transition flex flex-col items-center justify-center gap-1">
+                            <i class="fa-solid fa-rotate-right text-sm"></i> Ván Mới
+                        </button>
+                        <button onclick="undoMove()" class="py-2.5 px-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition flex flex-col items-center justify-center gap-1">
+                            <i class="fa-solid fa-backward-step text-sm"></i> Đi Lại
+                        </button>
+                        <button onclick="openSurrenderModal()" class="py-2.5 px-2 rounded-xl bg-rose-800 hover:bg-rose-700 border border-rose-400/50 text-white text-xs font-bold shadow transition flex flex-col items-center justify-center gap-1">
+                            <i class="fa-solid fa-flag text-sm"></i> Nhận Thua
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card Biên Bản Nước Đi -->
+                <div class="imperial-card p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-sm font-bold text-amber-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-ol"></i> Biên Bản Trận Đấu (<span id="move-count">0</span> nước)
+                        </h4>
+                        <button onclick="copyGameReport()" class="text-xs text-amber-300 hover:text-white underline">
+                            Sao chép biên bản
+                        </button>
+                    </div>
+                    <div id="move-history-list" class="h-36 overflow-y-auto bg-black/40 rounded-xl p-2.5 text-xs space-y-1 border border-amber-500/20 font-mono">
+                        <div class="text-amber-200/50 italic text-center py-6">Chưa có nước đi nào. Mời kỳ thủ Đỏ khai cuộc!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột Giữa/Phải: Bàn Cờ Tướng Tương Tác Chuẩn (8 cột trên desktop) -->
+            <div class="lg:col-span-8 flex flex-col items-center order-1 lg:order-2">
+                <div class="w-full max-w-[540px] mx-auto">
+                    <div class="xiangqi-board-wrapper">
+                        <div class="xiangqi-surface" id="xiangqi-surface">
+                            <!-- Vẽ đường kẻ bàn cờ tướng chuẩn 9x10 bằng SVG sắc nét -->
+                            <svg viewBox="0 0 900 1000" class="w-full h-full absolute inset-0 pointer-events-none" preserveAspectRatio="none">
+                                <!-- Khung viền ngoài đậm -->
+                                <rect x="50" y="50" width="800" height="900" fill="none" stroke="#5C2E0E" stroke-width="5"/>
+                                <rect x="42" y="42" width="816" height="916" fill="none" stroke="#5C2E0E" stroke-width="2"/>
+
+                                <!-- Các đường ngang (10 đường: y = 50, 150, ..., 950) -->
+                                <g stroke="#5C2E0E" stroke-width="2.5">
+                                    <line x1="50" y1="50" x2="850" y2="50"/>
+                                    <line x1="50" y1="150" x2="850" y2="150"/>
+                                    <line x1="50" y1="250" x2="850" y2="250"/>
+                                    <line x1="50" y1="350" x2="850" y2="350"/>
+                                    <line x1="50" y1="450" x2="850" y2="450"/>
+                                    <!-- Sông Sở Hà - Hán Giới nằm giữa y=450 và y=550 -->
+                                    <line x1="50" y1="550" x2="850" y2="550"/>
+                                    <line x1="50" y1="650" x2="850" y2="650"/>
+                                    <line x1="50" y1="750" x2="850" y2="750"/>
+                                    <line x1="50" y1="850" x2="850" y2="850"/>
+                                    <line x1="50" y1="950" x2="850" y2="950"/>
+                                </g>
+
+                                <!-- Các đường dọc (9 đường: x = 50, 150, ..., 850) -->
+                                <g stroke="#5C2E0E" stroke-width="2.5">
+                                    <!-- Hai biên dọc xuyên suốt -->
+                                    <line x1="50" y1="50" x2="50" y2="950"/>
+                                    <line x1="850" y1="50" x2="850" y2="950"/>
+                                    <!-- 7 đường dọc giữa bị ngắt ở sông (450 -> 550) -->
+                                    <line x1="150" y1="50" x2="150" y2="450"/><line x1="150" y1="550" x2="150" y2="950"/>
+                                    <line x1="250" y1="50" x2="250" y2="450"/><line x1="250" y1="550" x2="250" y2="950"/>
+                                    <line x1="350" y1="50" x2="350" y2="450"/><line x1="350" y1="550" x2="350" y2="950"/>
+                                    <line x1="450" y1="50" x2="450" y2="450"/><line x1="450" y1="550" x2="450" y2="950"/>
+                                    <line x1="550" y1="50" x2="550" y2="450"/><line x1="550" y1="550" x2="550" y2="950"/>
+                                    <line x1="650" y1="50" x2="650" y2="450"/><line x1="650" y1="550" x2="650" y2="950"/>
+                                    <line x1="750" y1="50" x2="750" y2="450"/><line x1="750" y1="550" x2="750" y2="950"/>
+                                </g>
+
+                                <!-- Đường chéo Cung Tướng Đen (trên) & Cung Soái Đỏ (dưới) -->
+                                <g stroke="#5C2E0E" stroke-width="2.5">
+                                    <line x1="350" y1="50" x2="550" y2="250"/>
+                                    <line x1="550" y1="50" x2="350" y2="250"/>
+                                    <line x1="350" y1="750" x2="550" y2="950"/>
+                                    <line x1="550" y1="750" x2="350" y2="950"/>
+                                </g>
+
+                                <!-- Chữ Sở Hà - Hán Giới -->
+                                <text x="250" y="514" text-anchor="middle" fill="#5C2E0E" font-family="'Noto Serif SC', serif" font-weight="900" font-size="40" opacity="0.75">楚 河</text>
+                                <text x="650" y="514" text-anchor="middle" fill="#5C2E0E" font-family="'Noto Serif SC', serif" font-weight="900" font-size="40" opacity="0.75">漢 界</text>
+                            </svg>
+
+                            <!-- Lưới các ô cờ để đặt quân và bắt sự kiện click/touch -->
+                            <div id="board-grid" class="board-grid-overlay"></div>
+                        </div>
+                    </div>
+
+                    <!-- Chú thích nhanh dưới bàn cờ -->
+                    <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200/80 px-2">
+                        <span><i class="fa-solid fa-circle-info text-amber-400 mr-1"></i> Nhấn vào quân cờ để xem nước đi hợp lệ.</span>
+                        <span>Báo cáo kết quả tự động gửi về: <strong class="text-amber-300">anhkhoat363@gmail.com</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHẦN 2: ĐĂNG KÝ KỲ THỦ & MÃ QR CHUYỂN TIỀN MB BANK (STK: 123929) -->
+        <section id="dang-ky-qr-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Cột Form Đăng Ký Kỳ Thủ (7 cột) -->
+            <div class="lg:col-span-7 imperial-card p-5 sm:p-7">
+                <div class="border-b border-amber-500/30 pb-3 mb-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Số lượng giới hạn: 20 kỳ thủ</span>
+                    <h3 class="font-royal text-2xl font-black text-amber-200 mt-0.5">
+                        <i class="fa-solid fa-file-signature text-amber-400 mr-2"></i>ĐĂNG KÝ THAM GIA GIẢI ĐẤU
+                    </h3>
+                    <p class="text-xs sm:text-sm text-amber-100/80 mt-1">
+                        Mức lệ phí đăng ký: <strong class="text-amber-300">500.000 đồng / kỳ thủ</strong>. Vui lòng điền thông tin và quét mã QR MB Bank bên cạnh để hoàn tất.
+                    </p>
+                </div>
+
+                <form id="registration-form" onsubmit="handlePlayerRegistration(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-amber-200 uppercase mb-1">Họ và Tên Kỳ Thủ *</label>
+                            <input type="text" id="reg-name" required placeholder="VD: Nguyễn Văn An" 
+                                class="w-full bg-black/40 border border-amber-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-amber-200 uppercase mb-1">Số Điện Thoại / Zalo *</label>
+                            <input type="tel" id="reg-phone" required placeholder="VD: 0905 123 456" 
+                                class="w-full bg-black/40 border border-amber-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-amber-200 uppercase mb-1">Đơn Vị / Câu Lạc Bộ</label>
+                            <input type="text" id="reg-club" placeholder="VD: CLB Cờ Tướng Phường An Cựu" 
+                                class="w-full bg-black/40 border border-amber-500/40 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-amber-200 uppercase mb-1">Nội Dung Chuyển Khoản</label>
+                            <input type="text" id="reg-transfer-note" readonly value="DANG KY CO TUONG NUI BAN" 
+                                class="w-full bg-black/60 border border-amber-500/30 rounded-xl px-3.5 py-2.5 text-xs font-mono text-amber-300">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl imperial-badge text-sm shadow-lg hover:brightness-110 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Hoàn Tất Đăng Ký
+                        </button>
+                        <span class="text-xs text-amber-200/75">
+                            Đã đăng ký: <strong id="registered-count" class="text-amber-300">0</strong> / 20 kỳ thủ
+                        </span>
+                    </div>
+                </form>
+
+                <!-- Danh sách kỳ thủ đã đăng ký (Chỉ hiện khi có người đăng ký thực tế) -->
+                <div class="mt-6 pt-4 border-t border-amber-500/30">
+                    <h4 class="text-xs font-bold uppercase text-amber-300 mb-2.5">Danh Sách Kỳ Thủ Đã Đăng Ký Mới Nhất:</h4>
+                    <div id="registered-players-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột Mã QR Thanh Toán Ngân Hàng MB Bank (5 cột) -->
+            <div class="lg:col-span-5 imperial-card p-5 sm:p-7 flex flex-col items-center text-center bg-gradient-to-b from-red-900/95 to-red-950">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-600/30 border border-blue-400 text-blue-200 text-xs font-bold mb-2">
+                    <i class="fa-solid fa-building-columns"></i> CỔNG THANH TOÁN LỆ PHÍ VIETQR
+                </div>
+                <h3 class="font-royal text-xl sm:text-2xl font-black text-amber-200">
+                    MÃ QR CHUYỂN KHOẢN MB BANK
+                </h3>
+                <p class="text-xs text-amber-100/80 mt-1 mb-4">
+                    Quét mã bằng ứng dụng Ngân hàng hoặc Ví điện tử để nộp lệ phí giải đấu
+                </p>
+
+                <!-- Khung Mã QR VietQR Động -->
+                <div class="bg-white p-3.5 rounded-2xl shadow-2xl border-4 border-amber-400 max-w-[260px] w-full mx-auto relative">
+                    <img id="mb-qr-image" 
+                         src="https://img.vietqr.io/image/MB-123929-compact2.png?amount=500000&addInfo=DANG%20KY%20CO%20TUONG%20NUI%20BAN" 
+                         alt="Mã QR MB Bank STK 123929" 
+                         onerror="this.src='https://placehold.co/300x300/ffffff/8B0000?text=MB+BANK+123929'"
+                         class="w-full h-auto rounded-lg">
+                </div>
+
+                <!-- Thông Tin Chi Tiết Tài Khoản -->
+                <div class="w-full mt-4 bg-black/45 rounded-xl p-3.5 border border-amber-500/40 text-left space-y-2">
+                    <div class="flex justify-between items-center text-xs sm:text-sm">
+                        <span class="text-amber-200/80">Ngân hàng:</span>
+                        <strong class="text-white font-bold">MB Bank (Quân Đội)</strong>
+                    </div>
+                    <div class="flex justify-between items-center text-xs sm:text-sm">
+                        <span class="text-amber-200/80">Số tài khoản:</span>
+                        <div class="flex items-center gap-2">
+                            <strong class="text-amber-300 font-mono text-base sm:text-lg tracking-wider">123929</strong>
+                            <button onclick="copyText('123929', 'Đã sao chép STK MB Bank: 123929')" class="px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/40 border border-amber-400/50 text-amber-200 text-xs transition" title="Sao chép STK">
+                                <i class="fa-regular fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center text-xs sm:text-sm">
+                        <span class="text-amber-200/80">Số tiền lệ phí:</span>
+                        <select id="qr-amount-select" onchange="updateQRCode()" class="bg-red-950 border border-amber-400/50 rounded-lg px-2 py-1 text-amber-300 font-bold text-xs focus:outline-none">
+                            <option value="500000" selected>500.000 VNĐ (Lệ phí 1 kỳ thủ)</option>
+                            <option value="1000000">1.000.000 VNĐ (Lệ phí 2 kỳ thủ)</option>
+                            <option value="200000">200.000 VNĐ (Tài trợ giải đấu)</option>
+                            <option value="0">Nhập số tiền tùy ý trên App</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHẦN 4: THÔNG TIN GIẢI ĐẤU & CƠ CẤU GIẢI THƯỞNG (TỪ POSTER) -->
+        <section id="dieu-le-section" class="imperial-card p-5 sm:p-7">
+            <div class="text-center max-w-3xl mx-auto mb-6">
+                <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Thông Tin Chính Thức Từ Ban Tổ Chức</span>
+                <h3 class="font-royal text-2xl sm:text-3xl font-black text-amber-200 mt-1">
+                    CƠ CẤU GIẢI THƯỞNG & LỊCH THI ĐẤU CỜ NGƯỜI
+                </h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Cơ cấu giải thưởng -->
+                <div class="bg-red-950/70 rounded-2xl p-5 border border-amber-400/50">
+                    <h4 class="text-base sm:text-lg font-extrabold text-amber-300 uppercase mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-award text-amber-400"></i> Cơ Cấu Giải Thưởng Dự Kiến
+                    </h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-amber-500/25 to-transparent border border-amber-400/40">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-amber-400 text-red-950 font-han font-black flex items-center justify-center shadow">帥</span>
+                                <span class="font-bold text-amber-100">Giải Nhất</span>
+                            </div>
+                            <span class="font-extrabold text-lg text-amber-300">2.000.000 đồng</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-amber-400/25">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-amber-200 text-red-950 font-han font-black flex items-center justify-center shadow">仕</span>
+                                <span class="font-bold text-amber-100">Giải Nhì</span>
+                            </div>
+                            <span class="font-extrabold text-base sm:text-lg text-amber-200">1.500.000 đồng</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-amber-400/25">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-amber-700 text-amber-100 font-han font-black flex items-center justify-center shadow">相</span>
+                                <span class="font-bold text-amber-100">Giải Ba</span>
+                            </div>
+                            <span class="font-extrabold text-base sm:text-lg text-amber-200">1.000.000 đồng</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-amber-400/25">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-full bg-red-800 text-amber-100 font-han font-black flex items-center justify-center shadow">卒</span>
+                                <span class="font-bold text-amber-100">Giải Tư</span>
+                            </div>
+                            <span class="font-extrabold text-base sm:text-lg text-amber-200">500.000 đồng</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hai ván cờ người đặc sắc & Địa điểm -->
+                <div class="bg-red-950/70 rounded-2xl p-5 border border-amber-400/50 flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-base sm:text-lg font-extrabold text-amber-300 uppercase mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-days text-amber-400"></i> Hai Ván Cờ Người Đặc Sắc
+                        </h4>
+                        <div class="space-y-3.5">
+                            <div class="p-3.5 rounded-xl bg-black/40 border-l-4 border-amber-400">
+                                <div class="text-xs font-bold text-amber-400 uppercase">15 giờ 00, ngày 01/01/2027</div>
+                                <div class="text-sm sm:text-base font-bold text-white mt-0.5">Trận tranh giải Ba</div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-black/40 border-l-4 border-red-500">
+                                <div class="text-xs font-bold text-amber-400 uppercase">08 giờ 00, ngày 02/01/2027</div>
+                                <div class="text-sm sm:text-base font-bold text-white mt-0.5">Trận chung kết tranh giải Nhất, Nhì</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-4 rounded-xl bg-amber-500/15 border border-amber-400/40">
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-location-dot text-red-400 text-lg mt-0.5"></i>
+                            <div>
+                                <strong class="text-xs uppercase text-amber-300 block">Địa điểm thi đấu chung kết:</strong>
+                                <p class="text-xs sm:text-sm text-amber-100 mt-0.5">
+                                    Tượng đài Hoàng đế Quang Trung, đường Ngự Bình, phường An Cựu, thành phố Huế.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-red-950 border-t border-amber-500/40 py-6 px-4 text-center text-xs text-amber-200/75 mt-10">
+        <p class="font-bold text-amber-300 text-sm mb-1">UBND PHƯỜNG AN CỰU – THÀNH PHỐ HUẾ</p>
+        <p>Trân trọng kính mời các kỳ thủ gần xa cùng tham gia, giao lưu, tranh tài!</p>
+    </footer>
+
+    <!-- MODAL VINH DANH CHIẾN THẮNG & GỬI KẾT QUẢ VỀ GMAIL -->
+    <div id="victory-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="imperial-card max-w-lg w-full p-6 text-center relative animate-bounce-once">
+            <button onclick="closeVictoryModal()" class="absolute top-4 right-4 text-amber-300 hover:text-white text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <div class="w-16 h-16 rounded-full imperial-badge mx-auto flex items-center justify-center text-3xl shadow-xl mb-3">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            
+            <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Chúc Mừng Kỳ Thủ Chiến Thắng</span>
+            <h3 id="modal-winner-name" class="font-royal text-2xl sm:text-3xl font-black text-amber-200 mt-1">
+                KỲ THỦ TÂY SƠN (ĐỎ)
+            </h3>
+            <p id="modal-win-reason" class="text-sm text-amber-100/90 mt-1">
+                Đã giành chiến thắng thuyết phục bằng thế trận Chiếu Bí!
+            </p>
+
+            <!-- Tóm tắt biên bản gửi Gmail -->
+            <div class="mt-4 bg-black/50 border border-amber-500/40 rounded-xl p-3.5 text-left text-xs space-y-1.5 font-mono text-amber-100">
+                <div><span class="text-amber-400">Người nhận:</span> anhkhoat363@gmail.com</div>
+                <div><span class="text-amber-400">Người thắng:</span> <span id="report-winner"></span></div>
+                <div><span class="text-amber-400">Người thua:</span> <span id="report-loser"></span></div>
+                <div><span class="text-amber-400">Tổng số nước:</span> <span id="report-moves"></span> nước</div>
+                <div><span class="text-amber-400">Thời gian:</span> <span id="report-time"></span></div>
+            </div>
+
+            <div class="mt-5 flex flex-col sm:flex-row gap-2.5 justify-center">
+                <button onclick="sendWinnerEmail()" class="px-5 py-3 rounded-xl imperial-badge text-xs sm:text-sm shadow-lg hover:brightness-110 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-envelope"></i> Gửi Kết Quả Về Gmail BTC
+                </button>
+                <button onclick="copyCurrentVictoryReport()" class="px-4 py-3 rounded-xl bg-red-800 hover:bg-red-700 border border-amber-400/60 text-amber-100 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                    <i class="fa-regular fa-copy"></i> Sao Chép Báo Cáo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN ĐẦU HÀNG / GHI NHẬN THỦ CÔNG -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="imperial-card max-w-md w-full p-6 text-center">
+            <h3 id="confirm-title" class="font-royal text-xl font-bold text-amber-300 mb-2">Xác Nhận Nhận Thua</h3>
+            <p id="confirm-desc" class="text-sm text-amber-100/90 mb-5">Bạn có chắc chắn muốn nhận thua ván cờ này không?</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Hủy Bỏ</button>
+                <button id="confirm-action-btn" class="px-5 py-2 rounded-xl imperial-badge text-xs font-bold">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GHI NHẬN NGƯỜI THẮNG THỦ CÔNG -->
+    <div id="manual-winner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="imperial-card max-w-md w-full p-6">
+            <div class="flex justify-between items-center border-b border-amber-500/30 pb-3 mb-4">
+                <h3 class="font-royal text-xl font-bold text-amber-300">Ghi Nhận Kỳ Thủ Thắng Cuộc</h3>
+                <button onclick="closeManualWinnerModal()" class="text-amber-300 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitManualWinner(event)" class="space-y-3 text-left">
+                <div>
+                    <label class="block text-xs font-bold text-amber-200 uppercase mb-1">Tên Kỳ Thủ Chiến Thắng *</label>
+                    <input type="text" id="manual-win-name" required placeholder="Nhập họ tên người thắng" class="w-full bg-black/40 border border-amber-500/40 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-amber-200 uppercase mb-1">Tên Đối Thủ *</label>
+                    <input type="text" id="manual-lose-name" required placeholder="Nhập họ tên đối thủ" class="w-full bg-black/40 border border-amber-500/40 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+    <!-- MODAL XÁC NHẬN ĐẦU HÀNG -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="imperial-card max-w-md w-full p-6 text-center">
+            <h3 id="confirm-title" class="font-royal text-xl font-bold text-amber-300 mb-2">Xác Nhận Nhận Thua</h3>
+            <p id="confirm-desc" class="text-sm text-amber-100/90 mb-5">Bạn có chắc chắn muốn nhận thua ván cờ này không?</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">Hủy Bỏ</button>
+                <button id="confirm-action-btn" class="px-5 py-2 rounded-xl imperial-badge text-xs font-bold">Đồng Ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & Logic Ứng Dụng -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Khởi tạo Firebase an toàn (hỗ trợ cả môi trường cloud lẫn chạy độc lập)
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'nui-ban-xiangqi-hue';
+
+        async function initCloudStorage() {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                    auth = getAuth(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    currentUser = auth.currentUser;
+                    listenToRegistrationsCloud();
+                }
+            } catch (err) {
+                console.warn("Chạy ở chế độ lưu trữ cục bộ:", err);
+            }
+        }
+
+        function listenToRegistrationsCloud() {
+            if (!db || !currentUser) return;
+            const regRef = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
+            onSnapshot(regRef, (snapshot) => {
+                const cloudRegs = [];
+                snapshot.forEach(doc => cloudRegs.push({ id: doc.id, ...doc.data() }));
+                if (cloudRegs.length > 0) {
+                    cloudRegs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    window.mergeRegistrationsFromCloud(cloudRegs);
+                }
+            }, (error) => {
+                console.error("Lỗi đồng bộ đăng ký:", error);
+            });
+        }
+
+        window.saveWinnerToCloud = async function(winnerObj) {
+            if (!db || !currentUser) return;
+            try {
+                const winnersRef = collection(db, 'artifacts', appId, 'public', 'data', 'winners');
+                await addDoc(winnersRef, winnerObj);
+            } catch (e) {
+                console.error("Không thể lưu người thắng lên cloud:", e);
+            }
+        };
+
+        window.saveRegistrationToCloud = async function(regObj) {
+            if (!db || !currentUser) return;
+            try {
+                const regRef = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
+                await addDoc(regRef, regObj);
+            } catch (e) {
+                console.error("Không thể lưu đăng ký lên cloud:", e);
+            }
+        };
+
+        initCloudStorage();
+    </script>
+
+    <!-- Logic Bàn Cờ Tướng, Đăng Ký, QR Code & Gửi Gmail -->
+    <script>
+        /* ==========================================================================
+           1. HỆ THỐNG THÔNG BÁO TOAST & TIỆN ÍCH SAO CHÉP
+           ========================================================================== */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
+                error: 'bg-rose-900/95 border-rose-400 text-rose-100',
+                warning: 'bg-amber-900/95 border-amber-400 text-amber-100',
+                info: 'bg-red-950/95 border-amber-400 text-amber-100'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                warning: 'fa-triangle-exclamation text-amber-400',
+                info: 'fa-bell text-amber-400'
+            };
+
+            toast.className = `pointer-events-auto p-3.5 rounded-xl border shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-medium transition-all duration-300 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        function copyText(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(successMsg || 'Đã sao chép vào bộ nhớ tạm!', 'success');
+        }
+
+        /* ==========================================================================
+           2. CẬP NHẬT MÃ QR CHUYỂN KHOẢN MB BANK (STK: 123929)
+           ========================================================================== */
+        function updateQRCode() {
+            const amount = document.getElementById('qr-amount-select').value;
+            const playerName = document.getElementById('reg-name').value.trim();
+            const rawInfo = playerName 
+                ? `DANG KY CO TUONG NUI BAN - ${playerName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()}`
+                : 'DANG KY CO TUONG NUI BAN';
+            
+            document.getElementById('reg-transfer-note').value = rawInfo;
+            const encodedInfo = encodeURIComponent(rawInfo);
+            
+            let qrUrl = `https://img.vietqr.io/image/MB-123929-compact2.png?addInfo=${encodedInfo}`;
+            if (amount && Number(amount) > 0) {
+                qrUrl += `&amount=${amount}`;
+            }
+            document.getElementById('mb-qr-image').src = qrUrl;
+        }
+
+        document.getElementById('reg-name').addEventListener('input', updateQRCode);
+
+        /* ==========================================================================
+           3. LOGIC CỜ TƯỚNG (XIANGQI) ĐẦY ĐỦ LUẬT CHƠI & AI
+           ========================================================================== */
+        const PIECE_META = {
+            // Đỏ (r)
+            'r_k': { char: '帥', name: 'Soái', color: 'red', val: 10000 },
+            'r_a': { char: '仕', name: 'Sĩ', color: 'red', val: 20 },
+            'r_e': { char: '相', name: 'Tượng', color: 'red', val: 20 },
+            'r_h': { char: '傌', name: 'Mã', color: 'red', val: 45 },
+            'r_r': { char: '俥', name: 'Xe', color: 'red', val: 90 },
+            'r_c': { char: '炮', name: 'Pháo', color: 'red', val: 50 },
+            'r_p': { char: '兵', name: 'Binh', color: 'red', val: 10 },
+            // Đen (b)
+            'b_k': { char: '將', name: 'Tướng', color: 'black', val: 10000 },
+            'b_a': { char: '士', name: 'Sĩ', color: 'black', val: 20 },
+            'b_e': { char: '象', name: 'Tượng', color: 'black', val: 20 },
+            'b_h': { char: '馬', name: 'Mã', color: 'black', val: 45 },
+            'b_r': { char: '車', name: 'Xe', color: 'black', val: 90 },
+            'b_c': { char: '砲', name: 'Pháo', color: 'black', val: 50 },
+            'b_p': { char: '卒', name: 'Tốt', color: 'black', val: 10 }
+        };
+
+        // Bàn cờ khởi đầu chuẩn (10 hàng x 9 cột)
+        const INITIAL_BOARD = [
+            ['b_r', 'b_h', 'b_e', 'b_a', 'b_k', 'b_a', 'b_e', 'b_h', 'b_r'],
+            [null,  null,  null,  null,  null,  null,  null,  null,  null ],
+            [null,  'b_c', null,  null,  null,  null,  null,  'b_c', null ],
+            ['b_p', null,  'b_p', null,  'b_p', null,  'b_p', null,  'b_p'],
+            [null,  null,  null,  null,  null,  null,  null,  null,  null ],
+            [null,  null,  null,  null,  null,  null,  null,  null,  null ],
+            ['r_p', null,  'r_p', null,  'r_p', null,  'r_p', null,  'r_p'],
+            [null,  'r_c', null,  null,  null,  null,  null,  'r_c', null ],
+            [null,  null,  null,  null,  null,  null,  null,  null,  null ],
+            ['r_r', 'r_h', 'r_e', 'r_a', 'r_k', 'r_a', 'r_e', 'r_h', 'r_r']
+        ];
+
+        let board = [];
+        let currentTurn = 'red'; // 'red' hoặc 'black'
+        let selectedCell = null; // { r, c }
+        let validMoves = [];     // [{ r, c }]
+        let moveHistory = [];
+        let lastMove = null;     // { from: {r,c}, to: {r,c} }
+        let gameOver = false;
+        let gameMode = 'pvp';    // 'pvp' hoặc 'ai'
+        let redSeconds = 0;
+        let blackSeconds = 0;
+        let timerInterval = null;
+        let latestVictoryData = null;
+
+        function cloneBoard(b) {
+            return b.map(row => [...row]);
+        }
+
+        function getPieceColor(code) {
+            if (!code) return null;
+            return code.startsWith('r_') ? 'red' : 'black';
+        }
+
+        function isInsideBoard(r, c) {
+            return r >= 0 && r < 10 && c >= 0 && c < 9;
+        }
+
+        // Tính các nước đi giả hợp lệ (chưa lọc tự chiếu / lộ mặt tướng)
+        function getPseudoMoves(b, r, c) {
+            const code = b[r][c];
+            if (!code) return [];
+            const color = getPieceColor(code);
+            const type = code.split('_')[1];
+            const moves = [];
+
+            const addIfValid = (nr, nc) => {
+                if (!isInsideBoard(nr, nc)) return false;
+                const target = b[nr][nc];
+                if (!target || getPieceColor(target) !== color) {
+                    moves.push({ r: nr, c: nc });
+                    return !target; // trả về true nếu ô trống
+                }
+                return false;
+            };
+
+            if (type === 'k') { // Tướng / Soái
+                const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+                for (const [dr, dc] of dirs) {
+                    const nr = r + dr, nc = c + dc;
+                    if (nc >= 3 && nc <= 5) {
+                        if (color === 'red' && nr >= 7 && nr <= 9) addIfValid(nr, nc);
+                        if (color === 'black' && nr >= 0 && nr <= 2) addIfValid(nr, nc);
+                    }
+                }
+            } else if (type === 'a') { // Sĩ
+                const dirs = [[1,1],[1,-1],[-1,1],[-1,-1]];
+                for (const [dr, dc] of dirs) {
+                    const nr = r + dr, nc = c + dc;
+                    if (nc >= 3 && nc <= 5) {
+                        if (color === 'red' && nr >= 7 && nr <= 9) addIfValid(nr, nc);
+                        if (color === 'black' && nr >= 0 && nr <= 2) addIfValid(nr, nc);
+                    }
+                }
+            } else if (type === 'e') { // Tượng (không qua sông, có cản mắt tượng)
+                const dirs = [[2,2],[2,-2],[-2,2],[-2,-2]];
+                for (const [dr, dc] of dirs) {
+                    const nr = r + dr, nc = c + dc;
+                    const eyeR = r + dr / 2, eyeC = c + dc / 2;
+                    if (isInsideBoard(nr, nc) && !b[eyeR][eyeC]) {
+                        if (color === 'red' && nr >= 5) addIfValid(nr, nc);
+                        if (color === 'black' && nr <= 4) addIfValid(nr, nc);
+                    }
+                }
+            } else if (type === 'h') { // Mã (có cản chân mã)
+                const jumps = [
+                    { dr: -2, dc: -1, legR: -1, legC: 0 },
+                    { dr: -2, dc:  1, legR: -1, legC: 0 },
+                    { dr:  2, dc: -1, legR:  1, legC: 0 },
+                    { dr:  2, dc:  1, legR:  1, legC: 0 },
+                    { dr: -1, dc: -2, legR:  0, legC: -1 },
+                    { dr:  1, dc: -2, legR:  0, legC: -1 },
+                    { dr: -1, dc:  2, legR:  0, legC:  1 },
+                    { dr:  1, dc:  2, legR:  0, legC:  1 }
+                ];
+                for (const j of jumps) {
+                    const lr = r + j.legR, lc = c + j.legC;
+                    if (isInsideBoard(lr, lc) && !b[lr][lc]) {
+                        addIfValid(r + j.dr, c + j.dc);
+                    }
+                }
+            } else if (type === 'r') { // Xe
+                const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+                for (const [dr, dc] of dirs) {
+                    let nr = r + dr, nc = c + dc;
+                    while (isInsideBoard(nr, nc)) {
+                        if (!b[nr][nc]) {
+                            moves.push({ r: nr, c: nc });
+                        } else {
+                            if (getPieceColor(b[nr][nc]) !== color) moves.push({ r: nr, c: nc });
+                            break;
+                        }
+                        nr += dr; nc += dc;
+                    }
+                }
+            } else if (type === 'c') { // Pháo
+                const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+                for (const [dr, dc] of dirs) {
+                    let nr = r + dr, nc = c + dc;
+                    let jumped = false;
+                    while (isInsideBoard(nr, nc)) {
+                        if (!jumped) {
+                            if (!b[nr][nc]) {
+                                moves.push({ r: nr, c: nc });
+                            } else {
+                                jumped = true; // Gặp ngòi pháo
+                            }
+                        } else {
+                            if (b[nr][nc]) {
+                                if (getPieceColor(b[nr][nc]) !== color) moves.push({ r: nr, c: nc });
+                                break;
+                            }
+                        }
+                        nr += dr; nc += dc;
+                    }
+                }
+            } else if (type === 'p') { // Binh / Tốt
+                if (color === 'red') {
+                    addIfValid(r - 1, c); // Tiến lên
+                    if (r <= 4) { // Qua sông được đi ngang
+                        addIfValid(r, c - 1);
+                        addIfValid(r, c + 1);
+                    }
+                } else {
+                    addIfValid(r + 1, c); // Tiến xuống
+                    if (r >= 5) { // Qua sông được đi ngang
+                        addIfValid(r, c - 1);
+                        addIfValid(r, c + 1);
+                    }
+                }
+            }
+
+            return moves;
+        }
+
+        // Kiểm tra 2 Tướng đối mặt trực tiếp
+        function areKingsFacing(b) {
+            let redK = null, blackK = null;
+            for (let r = 0; r < 10; r++) {
+                for (let c = 3; c <= 5; c++) {
+                    if (b[r][c] === 'r_k') redK = { r, c };
+                    if (b[r][c] === 'b_k') blackK = { r, c };
+                }
+            }
+            if (!redK || !blackK || redK.c !== blackK.c) return false;
+            for (let r = blackK.r + 1; r < redK.r; r++) {
+                if (b[r][redK.c]) return false;
+            }
+            return true;
+        }
+
+        // Kiểm tra phe `color` có đang bị chiếu tướng không
+        function isKingInCheck(b, color) {
+            if (areKingsFacing(b)) return true;
+            let kingPos = null;
+            const kingCode = color === 'red' ? 'r_k' : 'b_k';
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 9; c++) {
+                    if (b[r][c] === kingCode) {
+                        kingPos = { r, c };
+                        break;
+                    }
+                }
+                if (kingPos) break;
+            }
+            if (!kingPos) return true;
+
+            const oppColor = color === 'red' ? 'black' : 'red';
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 9; c++) {
+                    if (getPieceColor(b[r][c]) === oppColor) {
+                        const oppMoves = getPseudoMoves(b, r, c);
+                        if (oppMoves.some(m => m.r === kingPos.r && m.c === kingPos.c)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Lọc nước đi hợp lệ tuyệt đối (không để tướng bị chiếu)
+        function getLegalMoves(b, r, c) {
+            const color = getPieceColor(b[r][c]);
+            if (!color) return [];
+            const pseudo = getPseudoMoves(b, r, c);
+            return pseudo.filter(m => {
+                const sim = cloneBoard(b);
+                sim[m.r][m.c] = sim[r][c];
+                sim[r][c] = null;
+                return !isKingInCheck(sim, color);
+            });
+        }
+
+        // Kiểm tra phe `color` đã hết nước đi (chiếu bí / hết nước)
+        function hasAnyLegalMove(b, color) {
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 9; c++) {
+                    if (getPieceColor(b[r][c]) === color) {
+                        if (getLegalMoves(b, r, c).length > 0) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Vẽ bàn cờ ra DOM
+        function renderBoard() {
+            const gridEl = document.getElementById('board-grid');
+            gridEl.innerHTML = '';
+
+            const redChecked = isKingInCheck(board, 'red');
+            const blackChecked = isKingInCheck(board, 'black');
+
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 9; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'board-cell';
+                    cell.onclick = () => handleCellClick(r, c);
+
+                    const code = board[r][c];
+                    const isValidTarget = validMoves.some(m => m.r === r && m.c === c);
+
+                    if (code) {
+                        const meta = PIECE_META[code];
+                        const pieceEl = document.createElement('div');
+                        pieceEl.className = `piece ${meta.color}`;
+                        
+                        if (selectedCell && selectedCell.r === r && selectedCell.c === c) {
+                            pieceEl.classList.add('selected');
+                        }
+                        if (lastMove && ((lastMove.from.r === r && lastMove.from.c === c) || (lastMove.to.r === r && lastMove.to.c === c))) {
+                            pieceEl.classList.add('last-move');
+                        }
+                        if ((code === 'r_k' && redChecked) || (code === 'b_k' && blackChecked)) {
+                            pieceEl.classList.add('in-check');
+                        }
+
+                        pieceEl.innerHTML = `
+                            <span class="piece-char">${meta.char}</span>
+                            <span class="piece-sub">${meta.name}</span>
+                        `;
+                        cell.appendChild(pieceEl);
+
+                        if (isValidTarget) {
+                            const ring = document.createElement('div');
+                            ring.className = 'valid-capture-ring';
+                            cell.appendChild(ring);
+                        }
+                    } else if (isValidTarget) {
+                        const dot = document.createElement('div');
+                        dot.className = 'valid-dot';
+                        cell.appendChild(dot);
+                    }
+
+                    gridEl.appendChild(cell);
+                }
+            }
+
+            updateTurnUI();
+        }
+
+        function handleCellClick(r, c) {
+            if (gameOver) {
+                showToast('Ván cờ đã kết thúc! Nhấn "Ván Mới" để bắt đầu trận khác.', 'warning');
+                return;
+            }
+            if (gameMode === 'ai' && currentTurn === 'black') return;
+
+            const clickedCode = board[r][c];
+            const clickedColor = getPieceColor(clickedCode);
+
+            // Nếu đang chọn 1 quân và click vào ô hợp lệ -> thực hiện di chuyển
+            if (selectedCell && validMoves.some(m => m.r === r && m.c === c)) {
+                executeMove(selectedCell.r, selectedCell.c, r, c);
+                return;
+            }
+
+            // Nếu click vào quân của phe đang đến lượt -> chọn quân
+            if (clickedColor === currentTurn) {
+                selectedCell = { r, c };
+                validMoves = getLegalMoves(board, r, c);
+                renderBoard();
+            } else {
+                selectedCell = null;
+                validMoves = [];
+                renderBoard();
+            }
+        }
+
+        function formatMoveNotation(pieceCode, fromR, fromC, toR, toC, capturedCode) {
+            const meta = PIECE_META[pieceCode];
+            const side = meta.color === 'red' ? 'Đỏ' : 'Đen';
+            const colFrom = meta.color === 'red' ? (9 - fromC) : (fromC + 1);
+            const colTo = meta.color === 'red' ? (9 - toC) : (toC + 1);
+            let action = 'bình';
+            if ((meta.color === 'red' && toR < fromR) || (meta.color === 'black' && toR > fromR)) action = 'tấn';
+            else if ((meta.color === 'red' && toR > fromR) || (meta.color === 'black' && toR < fromR)) action = 'thoái';
+            
+            const captureText = capturedCode ? ` (ăn ${PIECE_META[capturedCode].name})` : '';
+            return `[${side}] ${meta.name} ${colFrom} ${action} ${colTo}${captureText}`;
+        }
+
+        function executeMove(fromR, fromC, toR, toC) {
+            const movingPiece = board[fromR][fromC];
+            const capturedPiece = board[toR][toC];
+
+            // Lưu snapshot để hỗ trợ Undo
+            moveHistory.push({
+                board: cloneBoard(board),
+                turn: currentTurn,
+                lastMove: lastMove ? { ...lastMove } : null,
+                notation: formatMoveNotation(movingPiece, fromR, fromC, toR, toC, capturedPiece)
+            });
+
+            board[toR][toC] = movingPiece;
+            board[fromR][fromC] = null;
+            lastMove = { from: { r: fromR, c: fromC }, to: { r: toR, c: toC } };
+            selectedCell = null;
+            validMoves = [];
+
+            const nextTurn = currentTurn === 'red' ? 'black' : 'red';
+            currentTurn = nextTurn;
+
+            renderBoard();
+            renderMoveHistory();
+
+            // Kiểm tra chiếu tướng / chiếu bí
+            const inCheck = isKingInCheck(board, nextTurn);
+            const canMove = hasAnyLegalMove(board, nextTurn);
+
+            if (!canMove) {
+                const winnerColor = nextTurn === 'red' ? 'black' : 'red';
+                const reason = inCheck ? 'Chiếu Bí (Tuyệt Sát)' : 'Hết Nước Đi (Bí Nước)';
+                finishGame(winnerColor, reason);
+                return;
+            } else if (inCheck) {
+                showToast(`CHIẾU TƯỚNG! ${nextTurn === 'red' ? 'Quân Đỏ' : 'Quân Đen'} đang bị uy hiếp!`, 'warning');
+            }
+
+            // Nếu chế độ đấu với Máy (AI) và tới lượt Đen
+            if (!gameOver && gameMode === 'ai' && currentTurn === 'black') {
+                setTimeout(makeAIMove, 450);
+            }
+        }
+
+        // AI Cờ Tướng cơ bản (đánh giá điểm vật chất + ưu tiên ăn quân / chiếu tướng)
+        function makeAIMove() {
+            if (gameOver || currentTurn !== 'black') return;
+            let allMoves = [];
+
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 9; c++) {
+                    if (getPieceColor(board[r][c]) === 'black') {
+                        const legals = getLegalMoves(board, r, c);
+                        for (const m of legals) {
+                            let score = Math.random() * 4;
+                            const target = board[m.r][m.c];
+                            if (target) {
+                                score += PIECE_META[target].val * 10;
+                            }
+                            // Khuyến khích tiến quân qua sông
+                            if (m.r >= 5) score += 3;
+
+                            // Thử mô phỏng xem có chiếu được tướng đỏ không
+                            const sim = cloneBoard(board);
+                            sim[m.r][m.c] = sim[r][c];
+                            sim[r][c] = null;
+                            if (isKingInCheck(sim, 'red')) score += 25;
+
+                            allMoves.push({ fromR: r, fromC: c, toR: m.r, toC: m.c, score });
+                        }
+                    }
+                }
+            }
+
+            if (allMoves.length === 0) return;
+            allMoves.sort((a, b) => b.score - a.score);
+            const best = allMoves[0];
+            executeMove(best.fromR, best.fromC, best.toR, best.toC);
+        }
+
+        function updateTurnUI() {
+            const turnText = document.getElementById('turn-text');
+            const cardRed = document.getElementById('card-player-red');
+            const cardBlack = document.getElementById('card-player-black');
+
+            if (currentTurn === 'red') {
+                turnText.textContent = 'LƯỢT QUÂN ĐỎ (Tây Sơn)';
+                cardRed.classList.add('border-2', 'border-amber-400', 'shadow-lg');
+                cardBlack.classList.remove('border-2', 'border-amber-400', 'shadow-lg');
+            } else {
+                turnText.textContent = gameMode === 'ai' ? 'MÁY (QUÂN ĐEN) ĐANG SUY NGHĨ...' : 'LƯỢT QUÂN ĐEN (Hậu Thủ)';
+                cardBlack.classList.add('border-2', 'border-amber-400', 'shadow-lg');
+                cardRed.classList.remove('border-2', 'border-amber-400', 'shadow-lg');
+            }
+        }
+
+        function renderMoveHistory() {
+            const listEl = document.getElementById('move-history-list');
+            document.getElementById('move-count').textContent = moveHistory.length;
+
+            if (moveHistory.length === 0) {
+                listEl.innerHTML = `<div class="text-amber-200/50 italic text-center py-6">Chưa có nước đi nào. Mời kỳ thủ Đỏ khai cuộc!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = moveHistory.map((item, idx) => `
+                <div class="flex items-center justify-between px-2 py-1 rounded bg-white/5 text-amber-100">
+                    <span class="text-amber-400 font-bold mr-2">#${idx + 1}</span>
+                    <span class="flex-grow">${item.notation}</span>
+                </div>
+            `).join('');
+            listEl.scrollTop = listEl.scrollHeight;
+        }
+
+        function startTimers() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (gameOver) return;
+                if (currentTurn === 'red') {
+                    redSeconds++;
+                    document.getElementById('timer-red').textContent = formatSeconds(redSeconds);
+                } else {
+                    blackSeconds++;
+                    document.getElementById('timer-black').textContent = formatSeconds(blackSeconds);
+                }
+            }, 1000);
+        }
+
+        function formatSeconds(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function setGameMode(mode) {
+            gameMode = mode;
+            const btnPvp = document.getElementById('mode-pvp');
+            const btnAi = document.getElementById('mode-ai');
+            const blackInput = document.getElementById('input-black-name');
+
+            if (mode === 'pvp') {
+                btnPvp.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-amber-500 text-red-950 border-amber-300 shadow';
+                btnAi.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-red-950/70 text-amber-200 border-amber-500/40 hover:bg-red-900';
+                if (blackInput.value.includes('Máy AI')) blackInput.value = 'Kỳ Thủ Quân Thanh (Đen)';
+                showToast('Đã chuyển sang chế độ 2 Kỳ Thủ đấu trực tiếp!', 'info');
+            } else {
+                btnAi.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-amber-500 text-red-950 border-amber-300 shadow';
+                btnPvp.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-red-950/70 text-amber-200 border-amber-500/40 hover:bg-red-900';
+                blackInput.value = 'Máy AI Tây Sơn (Đen)';
+                showToast('Đã bật chế độ Đấu Với Máy (AI)!', 'info');
+            }
+            resetGame();
+        }
+
+        function resetGame() {
+            board = cloneBoard(INITIAL_BOARD);
+            currentTurn = 'red';
+            selectedCell = null;
+            validMoves = [];
+            moveHistory = [];
+            lastMove = null;
+            gameOver = false;
+            redSeconds = 0;
+            blackSeconds = 0;
+
+            document.getElementById('timer-red').textContent = '00:00';
+            document.getElementById('timer-black').textContent = '00:00';
+            const badge = document.getElementById('game-status-badge');
+            badge.textContent = 'Đang diễn ra';
+            badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-600/30 border border-emerald-400 text-emerald-200';
+
+            renderBoard();
+            renderMoveHistory();
+            startTimers();
+        }
+
+        function undoMove() {
+            if (gameOver) {
+                showToast('Ván đấu đã kết thúc, không thể đi lại!', 'warning');
+                return;
+            }
+            if (moveHistory.length === 0) {
+                showToast('Chưa có nước đi nào để hoàn tác.', 'info');
+                return;
+            }
+
+            // Nếu đấu với máy, lùi 2 nước để về lượt người chơi
+            const steps = (gameMode === 'ai' && moveHistory.length >= 2) ? 2 : 1;
+            let prev = null;
+            for (let i = 0; i < steps; i++) {
+                prev = moveHistory.pop();
+            }
+
+            if (prev) {
+                board = prev.board;
+                currentTurn = prev.turn;
+                lastMove = prev.lastMove;
+                selectedCell = null;
+                validMoves = [];
+                renderBoard();
+                renderMoveHistory();
+                showToast('Đã hoàn tác nước đi trước đó.', 'info');
+            }
+        }
+
+        function openSurrenderModal() {
+            if (gameOver) return;
+            const loserName = currentTurn === 'red' 
+                ? document.getElementById('input-red-name').value 
+                : document.getElementById('input-black-name').value;
+            
+            document.getElementById('confirm-title').textContent = 'Xác Nhận Nhận Thua';
+            document.getElementById('confirm-desc').textContent = `Kỳ thủ "${loserName}" xác nhận nhận thua ván cờ này và trao chiến thắng cho đối thủ?`;
+            
+            const btn = document.getElementById('confirm-action-btn');
+            btn.onclick = () => {
+                closeConfirmModal();
+                const winnerColor = currentTurn === 'red' ? 'black' : 'red';
+                finishGame(winnerColor, 'Đối thủ xin nhận thua');
+            };
+
+            document.getElementById('confirm-modal').classList.remove('hidden');
+            document.getElementById('confirm-modal').classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.remove('flex');
+        }
+
+        /* ==========================================================================
+           4. VINH DANH NGƯỜI THẮNG & GỬI KẾT QUẢ VỀ GMAIL (anhkhoat363@gmail.com)
+           ========================================================================== */
+        function finishGame(winnerColor, reason) {
+            gameOver = true;
+            clearInterval(timerInterval);
+
+            const badge = document.getElementById('game-status-badge');
+            badge.textContent = 'Đã kết thúc';
+            badge.className = 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/30 border border-amber-400 text-amber-200';
+
+            const redName = document.getElementById('input-red-name').value.trim() || 'Kỳ Thủ Đỏ';
+            const blackName = document.getElementById('input-black-name').value.trim() || 'Kỳ Thủ Đen';
+
+            const winnerName = winnerColor === 'red' ? redName : blackName;
+            const loserName = winnerColor === 'red' ? blackName : redName;
+            const nowStr = new Date().toLocaleString('vi-VN');
+
+            latestVictoryData = {
+                winner: winnerName,
+                loser: loserName,
+                reason: reason,
+                moves: moveHistory.length,
+                timeStr: nowStr,
+                timestamp: Date.now(),
+                notationLog: moveHistory.map((m, i) => `${i + 1}. ${m.notation}`).join('\n')
+            };
+
+            if (window.saveWinnerToCloud) {
+                window.saveWinnerToCloud(latestVictoryData);
+            }
+
+            // Hiển thị Modal Vinh Danh & Chuẩn bị gửi Gmail
+            document.getElementById('modal-winner-name').textContent = winnerName.toUpperCase();
+            document.getElementById('modal-win-reason').textContent = `Chiến thắng thuyết phục (${reason})!`;
+            document.getElementById('report-winner').textContent = winnerName;
+            document.getElementById('report-loser').textContent = loserName;
+            document.getElementById('report-moves').textContent = moveHistory.length;
+            document.getElementById('report-time').textContent = nowStr;
+
+            document.getElementById('victory-modal').classList.remove('hidden');
+            document.getElementById('victory-modal').classList.add('flex');
+
+            // Tự động mở Gmail gửi kết quả về anhkhoat363@gmail.com
+            sendWinnerEmail(latestVictoryData);
+        }
+
+        function closeVictoryModal() {
+            document.getElementById('victory-modal').classList.add('hidden');
+            document.getElementById('victory-modal').classList.remove('flex');
+        }
+
+        function composeGmailLink(data) {
+            const targetEmail = 'anhkhoat363@gmail.com';
+            const subject = `[GIẢI CỜ TƯỚNG NÚI BÂN - AN CỰU] Kết quả: ${data.winner} Chiến Thắng`;
+            const body = 
+`Kính gửi Ban Tổ Chức Giải Cờ Tướng Mở Rộng "Núi Bân - Hào Khí Tây Sơn" (UBND Phường An Cựu - TP. Huế),
+
+Hệ thống thi đấu trực tuyến xin báo cáo kết quả ván cờ vừa kết thúc:
+
+- KỲ THỦ CHIẾN THẮNG: ${data.winner}
+- Đối thủ: ${data.loser}
+- Hình thức thắng: ${data.reason}
+- Tổng số nước đi: ${data.moves} nước
+- Thời gian kết thúc: ${data.timeStr}
+
+Biên bản diễn biến trận đấu:
+${data.notationLog || '(Ghi nhận kết quả trực tiếp từ BTC)'}
+
+Trân trọng báo cáo!`;
+
+            return `mailto:${targetEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+
+        function sendWinnerEmail(customData = null) {
+            const data = customData || latestVictoryData;
+            if (!data) return;
+            const mailtoUrl = composeGmailLink(data);
+            window.open(mailtoUrl, '_blank');
+            showToast('Đang mở Gmail gửi kết quả chiến thắng tới anhkhoat363@gmail.com!', 'success');
+        }
+
+        function copyCurrentVictoryReport() {
+            if (!latestVictoryData) return;
+            const text = `KẾT QUẢ GIẢI CỜ TƯỚNG NÚI BÂN - AN CỰU\nNgười thắng: ${latestVictoryData.winner}\nĐối thủ: ${latestVictoryData.loser}\nHình thức: ${latestVictoryData.reason}\nSố nước đi: ${latestVictoryData.moves}\nThời gian: ${latestVictoryData.timeStr}\nGửi về BTC: anhkhoat363@gmail.com`;
+            copyText(text, 'Đã sao chép biên bản chiến thắng để dán vào Gmail!');
+        }
+
+        function copyGameReport() {
+            if (moveHistory.length === 0) {
+                showToast('Chưa có nước đi nào để sao chép.', 'warning');
+                return;
+            }
+            const redName = document.getElementById('input-red-name').value;
+            const blackName = document.getElementById('input-black-name').value;
+            const lines = moveHistory.map((m, i) => `${i + 1}. ${m.notation}`).join('\n');
+            copyText(`BIÊN BẢN CỜ TƯỚNG: ${redName} vs ${blackName}\n${lines}`, 'Đã sao chép toàn bộ biên bản ván cờ!');
+        }
+
+        /* ==========================================================================
+           5. QUẢN LÝ DANH SÁCH ĐĂNG KÝ KỲ THỦ (TRỐNG BAN ĐẦU, CHỈ HIỆN KHI ĐĂNG KÝ)
+           ========================================================================== */
+        let registeredPlayers = [];
+
+        function renderRegisteredPlayers() {
+            const container = document.getElementById('registered-players-list');
+            document.getElementById('registered-count').textContent = registeredPlayers.length;
+
+            if (registeredPlayers.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-1 sm:col-span-2 p-3.5 rounded-xl bg-black/35 border border-dashed border-amber-500/40 text-center text-xs text-amber-200/75">
+                        <i class="fa-solid fa-user-plus text-amber-400 mr-1.5"></i>
+                        0/20 kỳ thủ đã đăng ký – Hãy điền thông tin ở biểu mẫu phía trên để đăng ký tham gia!
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = registeredPlayers.map((p, idx) => `
+                <div class="p-2.5 rounded-xl bg-black/40 border border-amber-500/30 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <strong class="text-amber-200 block truncate">${registeredPlayers.length - idx}. ${p.name}</strong>
+                        <span class="text-amber-100/60 text-[11px] block truncate">${p.club || 'Kỳ thủ tự do'}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">${p.status}</span>
+                        <button type="button" onclick="resendRegistrationEmail(${idx})" title="Gửi lại thông tin đăng ký về anhkhoat363@gmail.com" class="px-2 py-1 rounded bg-red-800 hover:bg-red-700 border border-amber-400/50 text-amber-200 text-[10px] font-bold transition">
+                            <i class="fa-solid fa-envelope"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function resendRegistrationEmail(idx) {
+            const p = registeredPlayers[idx];
+            if (!p) return;
+            const subject = `[ĐĂNG KÝ GIẢI CỜ TƯỚNG NÚI BÂN] Kỳ thủ: ${p.name}`;
+            const body = `Kính gửi Ban Tổ Chức (UBND Phường An Cựu - TP. Huế),\n\nThông tin kỳ thủ đăng ký tham gia Giải Cờ Tướng Mở Rộng "Núi Bân - Hào Khí Tây Sơn":\n- Họ và tên: ${p.name}\n- SĐT/Zalo: ${p.phone || 'Đã cung cấp'}\n- Đơn vị/CLB: ${p.club}\n- Lệ phí: 500.000 VNĐ (Chuyển khoản MB Bank STK 123929)\n\nTrân trọng!`;
+            window.open(`mailto:anhkhoat363@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
+            showToast(`Đang mở Gmail gửi thông tin của kỳ thủ ${p.name} tới anhkhoat363@gmail.com!`, 'success');
+        }
+
+        function handlePlayerRegistration(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const club = document.getElementById('reg-club').value.trim() || 'Kỳ thủ tự do';
+
+            if (registeredPlayers.length >= 20) {
+                showToast('Giải đấu đã đủ 20 kỳ thủ chính thức!', 'warning');
+                return;
+            }
+
+            const newReg = {
+                name,
+                phone,
+                club,
+                status: 'Đã đăng ký (Quét QR)',
+                timestamp: Date.now()
+            };
+
+            registeredPlayers.unshift(newReg);
+            renderRegisteredPlayers();
+            if (window.saveRegistrationToCloud) window.saveRegistrationToCloud(newReg);
+
+            // Giữ lại tên vừa đăng ký để mã QR MB Bank STK 123929 hiển thị đúng nội dung chuyển khoản của kỳ thủ đó
+            document.getElementById('qr-amount-select').value = '500000';
+            updateQRCode();
+
+            showToast(`Đã ghi nhận đăng ký của kỳ thủ ${name}! Vui lòng quét mã QR MB Bank (STK: 123929) bên cạnh để hoàn tất lệ phí 500.000đ.`, 'success');
+
+            // Mở sẵn mail xác nhận đăng ký gửi về anhkhoat363@gmail.com
+            const subject = `[ĐĂNG KÝ GIẢI CỜ TƯỚNG NÚI BÂN] Kỳ thủ: ${name}`;
+            const body = `Kính gửi Ban Tổ Chức (UBND Phường An Cựu - TP. Huế),\n\nTôi xin đăng ký tham gia Giải Cờ Tướng Mở Rộng "Núi Bân - Hào Khí Tây Sơn":\n- Họ và tên: ${name}\n- SĐT/Zalo: ${phone}\n- Đơn vị/CLB: ${club}\n- Lệ phí: 500.000 VNĐ (Chuyển khoản MB Bank STK 123929)\n\nTrân trọng!`;
+            window.open(`mailto:anhkhoat363@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank');
+
+            document.getElementById('reg-name').value = '';
+            document.getElementById('reg-phone').value = '';
+            document.getElementById('reg-club').value = '';
+        }
+
+        window.mergeRegistrationsFromCloud = function(cloudRegs) {
+            registeredPlayers = cloudRegs;
+            renderRegisteredPlayers();
+        };
+
+        // Khởi chạy ứng dụng khi tải trang xong
+        window.onload = function() {
+            resetGame();
+            renderRegisteredPlayers();
+        };
+    </script>
+</body>
+</html>
