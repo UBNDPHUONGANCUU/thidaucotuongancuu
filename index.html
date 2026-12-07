@@ -303,13 +303,65 @@
                     <!-- Chọn Chế Độ Chơi -->
                     <div class="mb-4">
                         <label class="block text-xs font-semibold text-amber-200/80 uppercase mb-1.5">Chế độ thi đấu</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button id="mode-pvp" onclick="setGameMode('pvp')" class="py-2 px-2 rounded-xl text-[11px] font-bold border transition flex items-center justify-center gap-1 bg-amber-500 text-red-950 border-amber-300 shadow">
+                                <i class="fa-solid fa-user-group"></i> 2 Người (1 Máy)
+                            </button>
+                            <button id="mode-online" onclick="setGameMode('online')" class="py-2 px-2 rounded-xl text-[11px] font-bold border transition flex items-center justify-center gap-1 bg-red-950/70 text-amber-200 border-amber-500/40 hover:bg-red-900">
+                                <i class="fa-solid fa-tower-broadcast"></i> Online Mã Phòng
+                            </button>
+                            <button id="mode-ai" onclick="setGameMode('ai')" class="py-2 px-2 rounded-xl text-[11px] font-bold border transition flex items-center justify-center gap-1 bg-red-950/70 text-amber-200 border-amber-500/40 hover:bg-red-900">
+                                <i class="fa-solid fa-robot"></i> Đấu Máy (AI)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bảng Điều Khiển Phòng Đấu Online (Chỉ hiện khi chọn Online Mã Phòng) -->
+                    <div id="online-room-panel" class="hidden mb-4 p-3.5 rounded-xl bg-black/50 border border-amber-400/60 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-amber-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-door-open text-amber-400"></i> Phòng Đấu Trực Tuyến
+                            </span>
+                            <span id="online-sync-status" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-200">
+                                Chưa vào phòng
+                            </span>
+                        </div>
+
                         <div class="grid grid-cols-2 gap-2">
-                            <button id="mode-pvp" onclick="setGameMode('pvp')" class="py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-amber-500 text-red-950 border-amber-300 shadow">
-                                <i class="fa-solid fa-user-group"></i> 2 Kỳ Thủ (Trực tiếp)
+                            <button type="button" onclick="createOnlineRoom()" class="py-2 px-3 rounded-lg imperial-badge text-xs font-extrabold shadow hover:brightness-110 transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-plus-circle"></i> Tạo Phòng Mới
                             </button>
-                            <button id="mode-ai" onclick="setGameMode('ai')" class="py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-red-950/70 text-amber-200 border-amber-500/40 hover:bg-red-900">
-                                <i class="fa-solid fa-robot"></i> Đấu Với Máy (AI)
-                            </button>
+                            <div class="flex gap-1">
+                                <input type="text" id="input-room-code" maxlength="6" placeholder="MÃ PHÒNG" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')"
+                                    class="w-full bg-red-950/90 border border-amber-400/50 rounded-lg px-2 py-1.5 text-xs font-mono font-bold text-amber-200 uppercase text-center focus:outline-none focus:border-amber-300">
+                                <button type="button" onclick="joinOnlineRoom()" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition" title="Vào phòng">
+                                    Vào
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="active-room-info" class="hidden pt-2 border-t border-amber-500/25 space-y-2 text-xs">
+                            <div class="flex items-center justify-between bg-red-950/80 px-2.5 py-1.5 rounded-lg border border-amber-500/30">
+                                <div>
+                                    <span class="text-amber-200/75">Mã phòng:</span>
+                                    <strong id="display-room-code" class="font-mono text-sm text-amber-300 tracking-widest ml-1">------</strong>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="copyRoomCode()" class="px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-[11px] font-bold">
+                                        <i class="fa-regular fa-copy"></i> Mã
+                                    </button>
+                                    <button type="button" onclick="copyRoomInviteLink()" class="px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-[11px] font-bold">
+                                        <i class="fa-solid fa-link"></i> Link
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between text-[11px] text-amber-100/90">
+                                <span>Phe của bạn: <strong id="my-online-role" class="text-amber-300">Đỏ (Tiên)</strong></span>
+                                <button type="button" onclick="leaveOnlineRoom()" class="text-rose-300 hover:text-rose-200 underline">
+                                    Rời phòng
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -322,7 +374,7 @@
                             </div>
                             <span id="timer-black" class="font-mono text-sm font-bold text-amber-300 bg-black/50 px-2 py-0.5 rounded">00:00</span>
                         </div>
-                        <input type="text" id="input-black-name" value="Kỳ Thủ Quân Thanh (Đen)" placeholder="Nhập tên kỳ thủ Đen..." 
+                        <input type="text" id="input-black-name" value="Kỳ Thủ Quân Thanh (Đen)" placeholder="Nhập tên kỳ thủ Đen..." onchange="syncPlayerNamesOnline()"
                             class="w-full bg-black/40 border border-amber-500/30 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400">
                     </div>
 
@@ -341,13 +393,13 @@
                             </div>
                             <span id="timer-red" class="font-mono text-sm font-bold text-amber-300 bg-black/50 px-2 py-0.5 rounded">00:00</span>
                         </div>
-                        <input type="text" id="input-red-name" value="Kỳ Thủ Tây Sơn (Đỏ)" placeholder="Nhập tên kỳ thủ Đỏ..." 
+                        <input type="text" id="input-red-name" value="Kỳ Thủ Tây Sơn (Đỏ)" placeholder="Nhập tên kỳ thủ Đỏ..." onchange="syncPlayerNamesOnline()"
                             class="w-full bg-black/40 border border-amber-500/40 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none focus:border-amber-400">
                     </div>
 
                     <!-- Các Nút Điều Khiển Ván Cờ -->
                     <div class="grid grid-cols-3 gap-2 mt-4">
-                        <button onclick="resetGame()" class="py-2.5 px-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow transition flex flex-col items-center justify-center gap-1">
+                        <button onclick="resetGame(true)" class="py-2.5 px-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow transition flex flex-col items-center justify-center gap-1">
                             <i class="fa-solid fa-rotate-right text-sm"></i> Ván Mới
                         </button>
                         <button onclick="undoMove()" class="py-2.5 px-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold shadow transition flex flex-col items-center justify-center gap-1">
@@ -691,7 +743,7 @@
                 <button onclick="copyCurrentVictoryReport()" class="px-5 py-3 rounded-xl imperial-badge text-xs sm:text-sm shadow-lg hover:brightness-110 transition flex items-center justify-center gap-2">
                     <i class="fa-regular fa-copy"></i> Sao Chép Kết Quả
                 </button>
-                <button onclick="closeVictoryModal(); resetGame();" class="px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
+                <button onclick="closeVictoryModal(); resetGame(true);" class="px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-rotate-right"></i> Chơi Ván Mới
                 </button>
             </div>
@@ -710,16 +762,35 @@
         </div>
     </div>
 
-    <!-- Firebase SDK & Lưu Trữ Bền Vững -->
+    <!-- Firebase SDK & Đồng Bộ Phòng Đấu Online / Lưu Trữ Bền Vững -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, onSnapshot, addDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         let db = null;
         let auth = null;
         let currentUser = null;
+        let roomUnsub = null;
+        let broadcastChannel = null;
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'nui-ban-xiangqi-hue';
+
+        try {
+            if ('BroadcastChannel' in window) {
+                broadcastChannel = new BroadcastChannel('nui_ban_xiangqi_rooms');
+                broadcastChannel.onmessage = (event) => {
+                    const msg = event.data;
+                    if (!msg || !msg.roomCode) return;
+                    if (window.activeRoomCode && msg.roomCode === window.activeRoomCode) {
+                        if (msg.type === 'room_update' && msg.roomData) {
+                            window.applyRemoteRoomState(msg.roomData);
+                        }
+                    }
+                };
+            }
+        } catch (e) {
+            console.warn('BroadcastChannel không khả dụng:', e);
+        }
 
         async function initCloudStorage() {
             try {
@@ -748,7 +819,7 @@
             const regRef = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
             onSnapshot(regRef, (snapshot) => {
                 const cloudRegs = [];
-                snapshot.forEach(doc => cloudRegs.push({ id: doc.id, ...doc.data() }));
+                snapshot.forEach(docSnap => cloudRegs.push({ id: docSnap.id, ...docSnap.data() }));
                 if (cloudRegs.length > 0) {
                     cloudRegs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
                     window.mergeRegistrationsFromCloud(cloudRegs);
@@ -760,7 +831,7 @@
             const winnersRef = collection(db, 'artifacts', appId, 'public', 'data', 'winners');
             onSnapshot(winnersRef, (snapshot) => {
                 const cloudWinners = [];
-                snapshot.forEach(doc => cloudWinners.push({ id: doc.id, ...doc.data() }));
+                snapshot.forEach(docSnap => cloudWinners.push({ id: docSnap.id, ...docSnap.data() }));
                 if (cloudWinners.length > 0) {
                     cloudWinners.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
                     window.mergeWinnersFromCloud(cloudWinners);
@@ -769,6 +840,94 @@
                 console.error("Lỗi đồng bộ danh sách chiến thắng:", error);
             });
         }
+
+        function getLocalRoomCache(code) {
+            try {
+                const raw = localStorage.getItem(`nui_ban_room_${code}`);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function setLocalRoomCache(code, data) {
+            try {
+                localStorage.setItem(`nui_ban_room_${code}`, JSON.stringify(data));
+            } catch (e) {}
+        }
+
+        window.subscribeToRoom = function(roomCode) {
+            if (roomUnsub) {
+                roomUnsub();
+                roomUnsub = null;
+            }
+
+            const localCached = getLocalRoomCache(roomCode);
+            if (localCached) {
+                window.applyRemoteRoomState(localCached);
+            }
+
+            if (db && currentUser) {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'chess_rooms', roomCode);
+                roomUnsub = onSnapshot(roomDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        setLocalRoomCache(roomCode, data);
+                        window.applyRemoteRoomState(data);
+                    }
+                }, (err) => {
+                    console.error('Lỗi theo dõi phòng đấu:', err);
+                });
+            }
+        };
+
+        window.unsubscribeFromRoom = function() {
+            if (roomUnsub) {
+                roomUnsub();
+                roomUnsub = null;
+            }
+        };
+
+        window.createRoomInCloud = async function(roomCode, initialRoomState) {
+            setLocalRoomCache(roomCode, initialRoomState);
+            if (broadcastChannel) {
+                broadcastChannel.postMessage({ type: 'room_update', roomCode, roomData: initialRoomState });
+            }
+            if (db && currentUser) {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'chess_rooms', roomCode);
+                await setDoc(roomDocRef, initialRoomState);
+            }
+            return true;
+        };
+
+        window.fetchRoomForJoin = async function(roomCode) {
+            if (db && currentUser) {
+                const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'chess_rooms', roomCode);
+                const snap = await getDoc(roomDocRef);
+                if (snap.exists()) {
+                    const data = snap.data();
+                    setLocalRoomCache(roomCode, data);
+                    return data;
+                }
+            }
+            return getLocalRoomCache(roomCode);
+        };
+
+        window.syncRoomState = async function(roomCode, roomState) {
+            if (!roomCode || !roomState) return;
+            setLocalRoomCache(roomCode, roomState);
+            if (broadcastChannel) {
+                broadcastChannel.postMessage({ type: 'room_update', roomCode, roomData: roomState });
+            }
+            if (db && currentUser) {
+                try {
+                    const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'chess_rooms', roomCode);
+                    await setDoc(roomDocRef, roomState, { merge: true });
+                } catch (e) {
+                    console.warn('Không thể đồng bộ nước đi lên cloud:', e);
+                }
+            }
+        };
 
         window.saveWinnerToCloud = async function(winnerObj) {
             if (!db || !currentUser) return;
@@ -793,13 +952,13 @@
         initCloudStorage();
     </script>
 
-    <!-- Logic Bàn Cờ Tướng, Lưu Trữ Người Chiến Thắng & Ghi Nhận Sau Chuyển Tiền -->
+    <!-- Logic Bàn Cờ Tướng, Mã Phòng Online, Lưu Trữ Người Chiến Thắng & Ghi Nhận Sau Chuyển Tiền -->
     <script>
         const STORAGE_WINNERS_KEY = 'nui_ban_xiangqi_winners_v1';
         const STORAGE_REGISTRATIONS_KEY = 'nui_ban_xiangqi_paid_registrations_v1';
 
         /* ==========================================================================
-           1. HỆ THỐNG THÔNG BÁO TOAST & TIỆN ÍCH SAO CHÉP
+1. HỆ THỐNG THÔNG BÁO TOAST & TIỆN ÍCH SAO CHÉP
            ========================================================================== */
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -847,7 +1006,7 @@
         }
 
         /* ==========================================================================
-           2. CẬP NHẬT MÃ QR CHUYỂN KHOẢN MB BANK (STK: 123929)
+2. CẬP NHẬT MÃ QR CHUYỂN KHOẢN MB BANK (STK: 123929)
            ========================================================================== */
         function updateQRCode() {
             const amount = document.getElementById('qr-amount-select').value;
@@ -869,7 +1028,7 @@
         document.getElementById('reg-name').addEventListener('input', updateQRCode);
 
         /* ==========================================================================
-           3. LƯU TRỮ BỀN VỮNG NGƯỜI CHIẾN THẮNG (LOCALSTORAGE + CLOUD)
+3. LƯU TRỮ BỀN VỮNG NGƯỜI CHIẾN THẮNG (LOCALSTORAGE + CLOUD)
            ========================================================================== */
         let winnersHistory = [];
 
@@ -935,7 +1094,7 @@
         };
 
         /* ==========================================================================
-           4. LOGIC CỜ TƯỚNG (XIANGQI) ĐẦY ĐỦ LUẬT CHƠI & AI
+4. LOGIC CỜ TƯỚNG (XIANGQI), MÃ PHÒNG ONLINE & AI
            ========================================================================== */
         const PIECE_META = {
             // Đỏ (r)
@@ -976,7 +1135,11 @@
         let moveHistory = [];
         let lastMove = null;
         let gameOver = false;
-        let gameMode = 'pvp';
+        let gameMode = 'pvp'; // 'pvp' | 'online' | 'ai'
+        let activeRoomCode = null;
+        window.activeRoomCode = null;
+        let myOnlineColor = 'red'; // 'red' (chủ phòng) | 'black' (khách vào phòng)
+        let lastRoomUpdatedAt = 0;
         let redSeconds = 0;
         let blackSeconds = 0;
         let timerInterval = null;
@@ -984,6 +1147,18 @@
 
         function cloneBoard(b) {
             return b.map(row => [...row]);
+        }
+
+        function serializeBoard(b) {
+            return b.map(row => row.map(cell => cell || ''));
+        }
+
+        function deserializeBoard(flatRows) {
+            if (!Array.isArray(flatRows) || flatRows.length !== 10) return cloneBoard(INITIAL_BOARD);
+            return flatRows.map(row => {
+                if (!Array.isArray(row) || row.length !== 9) return Array(9).fill(null);
+                return row.map(cell => (cell && PIECE_META[cell]) ? cell : null);
+            });
         }
 
         function getPieceColor(code) {
@@ -1178,6 +1353,185 @@
             return false;
         }
 
+        /* ==========================================================================
+4B. QUẢN LÝ PHÒNG ĐẤU ONLINE BẰNG MÃ PHÒNG
+           ========================================================================== */
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function buildRoomPayload(extra = {}) {
+            return {
+                code: activeRoomCode,
+                board: serializeBoard(board),
+                turn: currentTurn,
+                lastMove: lastMove ? { from: lastMove.from, to: lastMove.to } : null,
+                notations: moveHistory.map(m => m.notation),
+                redName: document.getElementById('input-red-name').value.trim() || 'Kỳ Thủ Tây Sơn (Đỏ)',
+                blackName: document.getElementById('input-black-name').value.trim() || 'Kỳ Thủ Quân Thanh (Đen)',
+                gameOver: gameOver,
+                updatedAt: Date.now(),
+                ...extra
+            };
+        }
+
+        async function createOnlineRoom() {
+            const code = generateRoomCode();
+            activeRoomCode = code;
+            window.activeRoomCode = code;
+            myOnlineColor = 'red';
+            lastRoomUpdatedAt = Date.now();
+
+            resetGame(false);
+            const payload = buildRoomPayload({ createdAt: Date.now() });
+            await window.createRoomInCloud(code, payload);
+            window.subscribeToRoom(code);
+
+            updateRoomUI();
+            showToast(`Đã tạo phòng đấu online mã: ${code}. Gửi mã cho đối thủ để bắt đầu!`, 'success');
+        }
+
+        async function joinOnlineRoom() {
+            const inputCode = document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (!inputCode || inputCode.length < 4) {
+                showToast('Vui lòng nhập mã phòng hợp lệ (từ 4–6 ký tự)!', 'warning');
+                return;
+            }
+
+            const existing = await window.fetchRoomForJoin(inputCode);
+            activeRoomCode = inputCode;
+            window.activeRoomCode = inputCode;
+
+            if (existing) {
+                myOnlineColor = 'black';
+                const myBlackName = document.getElementById('input-black-name').value.trim();
+                if (!myBlackName || myBlackName === 'Kỳ Thủ Quân Thanh (Đen)') {
+                    document.getElementById('input-black-name').value = 'Kỳ Thủ Khách (Đen)';
+                }
+                await window.syncRoomState(inputCode, {
+                    blackName: document.getElementById('input-black-name').value.trim() || 'Kỳ Thủ Khách (Đen)',
+                    guestJoinedAt: Date.now(),
+                    updatedAt: Date.now()
+                });
+                window.subscribeToRoom(inputCode);
+                window.applyRemoteRoomState(existing);
+                updateRoomUI();
+                showToast(`Đã vào phòng ${inputCode} với phe Đen (Hậu Thủ)!`, 'success');
+            } else {
+                myOnlineColor = 'red';
+                lastRoomUpdatedAt = Date.now();
+                resetGame(false);
+                const payload = buildRoomPayload({ createdAt: Date.now() });
+                await window.createRoomInCloud(inputCode, payload);
+                window.subscribeToRoom(inputCode);
+                updateRoomUI();
+                showToast(`Mã ${inputCode} chưa có phòng — đã mở phòng mới với phe Đỏ!`, 'info');
+            }
+        }
+
+        function leaveOnlineRoom() {
+            window.unsubscribeFromRoom();
+            activeRoomCode = null;
+            window.activeRoomCode = null;
+            myOnlineColor = 'red';
+            updateRoomUI();
+            showToast('Đã rời phòng đấu online.', 'info');
+        }
+
+        function updateRoomUI() {
+            const infoBox = document.getElementById('active-room-info');
+            const statusEl = document.getElementById('online-sync-status');
+            const codeEl = document.getElementById('display-room-code');
+            const roleEl = document.getElementById('my-online-role');
+
+            if (!activeRoomCode) {
+                infoBox.classList.add('hidden');
+                statusEl.textContent = 'Chưa vào phòng';
+                statusEl.className = 'text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/20 text-amber-200';
+                return;
+            }
+
+            infoBox.classList.remove('hidden');
+            codeEl.textContent = activeRoomCode;
+            roleEl.textContent = myOnlineColor === 'red' ? 'Đỏ (Tiên Thủ)' : 'Đen (Hậu Thủ)';
+            statusEl.textContent = 'Đang đồng bộ';
+            statusEl.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/50 text-emerald-200';
+        }
+
+        function copyRoomCode() {
+            if (!activeRoomCode) return;
+            copyText(activeRoomCode, `Đã sao chép mã phòng: ${activeRoomCode}`);
+        }
+
+        function copyRoomInviteLink() {
+            if (!activeRoomCode) return;
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', activeRoomCode);
+            copyText(url.toString(), 'Đã sao chép liên kết mời vào phòng cờ!');
+        }
+
+        function syncPlayerNamesOnline() {
+            if (gameMode === 'online' && activeRoomCode) {
+                window.syncRoomState(activeRoomCode, {
+                    redName: document.getElementById('input-red-name').value.trim() || 'Kỳ Thủ Tây Sơn (Đỏ)',
+                    blackName: document.getElementById('input-black-name').value.trim() || 'Kỳ Thủ Quân Thanh (Đen)',
+                    updatedAt: Date.now()
+                });
+            }
+        }
+
+        window.applyRemoteRoomState = function(data) {
+            if (!data || gameMode !== 'online') return;
+            if (data.updatedAt && data.updatedAt < lastRoomUpdatedAt - 50) return;
+            lastRoomUpdatedAt = data.updatedAt || Date.now();
+
+            if (data.redName && document.activeElement !== document.getElementById('input-red-name')) {
+                document.getElementById('input-red-name').value = data.redName;
+            }
+            if (data.blackName && document.activeElement !== document.getElementById('input-black-name')) {
+                document.getElementById('input-black-name').value = data.blackName;
+            }
+
+            if (data.board) {
+                board = deserializeBoard(data.board);
+            }
+            if (data.turn === 'red' || data.turn === 'black') {
+                currentTurn = data.turn;
+            }
+            lastMove = data.lastMove || null;
+            selectedCell = null;
+            validMoves = [];
+
+            if (Array.isArray(data.notations)) {
+                moveHistory = data.notations.map(n => ({ notation: n }));
+            }
+
+            if (data.resetSignal && !gameOver) {
+                gameOver = false;
+            }
+
+            renderBoard();
+            renderMoveHistory();
+
+            if (!gameOver) {
+                const inCheck = isKingInCheck(board, currentTurn);
+                const canMove = hasAnyLegalMove(board, currentTurn);
+                if (!canMove) {
+                    const winnerColor = currentTurn === 'red' ? 'black' : 'red';
+                    const reason = inCheck ? 'Chiếu Bí (Tuyệt Sát)' : 'Hết Nước Đi (Bí Nước)';
+                    finishGame(winnerColor, reason, false);
+                }
+            }
+        };
+
+        /* ==========================================================================
+4C. HIỂN THỊ BÀN CỜ & XỬ LÝ NƯỚC ĐI
+           ========================================================================== */
         function renderBoard() {
             const gridEl = document.getElementById('board-grid');
             gridEl.innerHTML = '';
@@ -1240,6 +1594,17 @@
             }
             if (gameMode === 'ai' && currentTurn === 'black') return;
 
+            if (gameMode === 'online') {
+                if (!activeRoomCode) {
+                    showToast('Hãy tạo phòng mới hoặc nhập mã phòng để đánh online!', 'warning');
+                    return;
+                }
+                if (currentTurn !== myOnlineColor) {
+                    showToast('Chưa tới lượt của bạn! Vui lòng chờ đối thủ đi cờ.', 'info');
+                    return;
+                }
+            }
+
             const clickedCode = board[r][c];
             const clickedColor = getPieceColor(clickedCode);
 
@@ -1295,13 +1660,18 @@
             renderBoard();
             renderMoveHistory();
 
+            if (gameMode === 'online' && activeRoomCode) {
+                lastRoomUpdatedAt = Date.now();
+                window.syncRoomState(activeRoomCode, buildRoomPayload({ updatedAt: lastRoomUpdatedAt }));
+            }
+
             const inCheck = isKingInCheck(board, nextTurn);
             const canMove = hasAnyLegalMove(board, nextTurn);
 
             if (!canMove) {
                 const winnerColor = nextTurn === 'red' ? 'black' : 'red';
                 const reason = inCheck ? 'Chiếu Bí (Tuyệt Sát)' : 'Hết Nước Đi (Bí Nước)';
-                finishGame(winnerColor, reason);
+                finishGame(winnerColor, reason, true);
                 return;
             } else if (inCheck) {
                 showToast(`CHIẾU TƯỚNG! ${nextTurn === 'red' ? 'Quân Đỏ' : 'Quân Đen'} đang bị uy hiếp!`, 'warning');
@@ -1351,11 +1721,21 @@
             const cardBlack = document.getElementById('card-player-black');
 
             if (currentTurn === 'red') {
-                turnText.textContent = 'LƯỢT QUÂN ĐỎ (Tây Sơn)';
+                if (gameMode === 'online' && activeRoomCode) {
+                    turnText.textContent = myOnlineColor === 'red' ? 'LƯỢT CỦA BẠN (QUÂN ĐỎ)' : 'CHỜ ĐỐI THỦ ĐI (QUÂN ĐỎ)';
+                } else {
+                    turnText.textContent = 'LƯỢT QUÂN ĐỎ (Tây Sơn)';
+                }
                 cardRed.classList.add('border-2', 'border-amber-400', 'shadow-lg');
                 cardBlack.classList.remove('border-2', 'border-amber-400', 'shadow-lg');
             } else {
-                turnText.textContent = gameMode === 'ai' ? 'MÁY (QUÂN ĐEN) ĐANG SUY NGHĨ...' : 'LƯỢT QUÂN ĐEN (Hậu Thủ)';
+                if (gameMode === 'ai') {
+                    turnText.textContent = 'MÁY (QUÂN ĐEN) ĐANG SUY NGHĨ...';
+                } else if (gameMode === 'online' && activeRoomCode) {
+                    turnText.textContent = myOnlineColor === 'black' ? 'LƯỢT CỦA BẠN (QUÂN ĐEN)' : 'CHỜ ĐỐI THỦ ĐI (QUÂN ĐEN)';
+                } else {
+                    turnText.textContent = 'LƯỢT QUÂN ĐEN (Hậu Thủ)';
+                }
                 cardBlack.classList.add('border-2', 'border-amber-400', 'shadow-lg');
                 cardRed.classList.remove('border-2', 'border-amber-400', 'shadow-lg');
             }
@@ -1402,24 +1782,38 @@
         function setGameMode(mode) {
             gameMode = mode;
             const btnPvp = document.getElementById('mode-pvp');
+            const btnOnline = document.getElementById('mode-online');
             const btnAi = document.getElementById('mode-ai');
+            const roomPanel = document.getElementById('online-room-panel');
             const blackInput = document.getElementById('input-black-name');
 
-            if (mode === 'pvp') {
-                btnPvp.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-amber-500 text-red-950 border-amber-300 shadow';
-                btnAi.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-red-950/70 text-amber-200 border-amber-500/40 hover:bg-red-900';
+            const inactiveClass = 'py-2 px-2 rounded-xl text-[11px] font-bold border transition flex items-center justify-center gap-1 bg-red-950/70 text-amber-200 border-amber-500/40 hover:bg-red-900';
+            const activeClass = 'py-2 px-2 rounded-xl text-[11px] font-bold border transition flex items-center justify-center gap-1 bg-amber-500 text-red-950 border-amber-300 shadow';
+
+            btnPvp.className = mode === 'pvp' ? activeClass : inactiveClass;
+            btnOnline.className = mode === 'online' ? activeClass : inactiveClass;
+            btnAi.className = mode === 'ai' ? activeClass : inactiveClass;
+
+            if (mode === 'online') {
+                roomPanel.classList.remove('hidden');
                 if (blackInput.value.includes('Máy AI')) blackInput.value = 'Kỳ Thủ Quân Thanh (Đen)';
-                showToast('Đã chuyển sang chế độ 2 Kỳ Thủ đấu trực tiếp!', 'info');
+                updateRoomUI();
+                showToast('Chế độ Online Mã Phòng: Tạo phòng mới hoặc nhập mã phòng để đánh 2 người!', 'info');
             } else {
-                btnAi.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-amber-500 text-red-950 border-amber-300 shadow';
-                btnPvp.className = 'py-2 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-red-950/70 text-amber-200 border-amber-500/40 hover:bg-red-900';
-                blackInput.value = 'Máy AI Tây Sơn (Đen)';
-                showToast('Đã bật chế độ Đấu Với Máy (AI)!', 'info');
+                roomPanel.classList.add('hidden');
+                window.unsubscribeFromRoom();
+                if (mode === 'ai') {
+                    blackInput.value = 'Máy AI Tây Sơn (Đen)';
+                    showToast('Đã bật chế độ Đấu Với Máy (AI)!', 'info');
+                } else {
+                    if (blackInput.value.includes('Máy AI')) blackInput.value = 'Kỳ Thủ Quân Thanh (Đen)';
+                    showToast('Đã chuyển sang chế độ 2 Người chơi trên cùng 1 thiết bị!', 'info');
+                }
+                resetGame(false);
             }
-            resetGame();
         }
 
-        function resetGame() {
+        function resetGame(syncOnline = true) {
             board = cloneBoard(INITIAL_BOARD);
             currentTurn = 'red';
             selectedCell = null;
@@ -1439,9 +1833,18 @@
             renderBoard();
             renderMoveHistory();
             startTimers();
+
+            if (syncOnline && gameMode === 'online' && activeRoomCode) {
+                lastRoomUpdatedAt = Date.now();
+                window.syncRoomState(activeRoomCode, buildRoomPayload({ resetSignal: true, updatedAt: lastRoomUpdatedAt }));
+            }
         }
 
         function undoMove() {
+            if (gameMode === 'online') {
+                showToast('Trong chế độ đấu online mã phòng, không hỗ trợ tự ý hoàn tác nước đi.', 'warning');
+                return;
+            }
             if (gameOver) {
                 showToast('Ván đấu đã kết thúc, không thể đi lại!', 'warning');
                 return;
@@ -1471,7 +1874,8 @@
 
         function openSurrenderModal() {
             if (gameOver) return;
-            const loserName = currentTurn === 'red' 
+            const loserSide = (gameMode === 'online' && activeRoomCode) ? myOnlineColor : currentTurn;
+            const loserName = loserSide === 'red' 
                 ? document.getElementById('input-red-name').value 
                 : document.getElementById('input-black-name').value;
             
@@ -1481,8 +1885,8 @@
             const btn = document.getElementById('confirm-action-btn');
             btn.onclick = () => {
                 closeConfirmModal();
-                const winnerColor = currentTurn === 'red' ? 'black' : 'red';
-                finishGame(winnerColor, 'Đối thủ xin nhận thua');
+                const winnerColor = loserSide === 'red' ? 'black' : 'red';
+                finishGame(winnerColor, 'Đối thủ xin nhận thua', true);
             };
 
             document.getElementById('confirm-modal').classList.remove('hidden');
@@ -1495,9 +1899,10 @@
         }
 
         /* ==========================================================================
-           5. VINH DANH NGƯỜI THẮNG & LƯU BỀN VỮNG
+5. VINH DANH NGƯỜI THẮNG & LƯU BỀN VỮNG
            ========================================================================== */
-        function finishGame(winnerColor, reason) {
+        function finishGame(winnerColor, reason, syncOnline = true) {
+            if (gameOver) return;
             gameOver = true;
             clearInterval(timerInterval);
 
@@ -1527,6 +1932,11 @@
 
             if (window.saveWinnerToCloud) {
                 window.saveWinnerToCloud(latestVictoryData);
+            }
+
+            if (syncOnline && gameMode === 'online' && activeRoomCode) {
+                lastRoomUpdatedAt = Date.now();
+                window.syncRoomState(activeRoomCode, buildRoomPayload({ gameOver: true, winnerColor, reason, updatedAt: lastRoomUpdatedAt }));
             }
 
             document.getElementById('modal-winner-name').textContent = winnerName.toUpperCase();
@@ -1563,7 +1973,7 @@
         }
 
         /* ==========================================================================
-           6. GHI NHẬN ĐĂNG KÝ CHỈ KHI CHUYỂN TIỀN THÀNH CÔNG
+6. GHI NHẬN ĐĂNG KÝ CHỈ KHI CHUYỂN TIỀN THÀNH CÔNG
            ========================================================================== */
         let registeredPlayers = [];
 
@@ -1674,10 +2084,21 @@
         };
 
         window.onload = function() {
-            resetGame();
+            resetGame(false);
             loadSavedWinners();
             loadSavedRegistrations();
             updateQRCode();
+
+            const params = new URLSearchParams(window.location.search);
+            const roomParam = params.get('room');
+            if (roomParam) {
+                const cleanCode = roomParam.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+                if (cleanCode.length >= 4) {
+                    setGameMode('online');
+                    document.getElementById('input-room-code').value = cleanCode;
+                    setTimeout(() => joinOnlineRoom(), 400);
+                }
+            }
         };
     </script>
 </body>
